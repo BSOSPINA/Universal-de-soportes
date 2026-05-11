@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso | Universal de Soportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0f1219;
+            --bg-panel: #1a1f2b;
+            --primary-gold: #d4af37;
+            --gold-muted: #b08d57;
+            --text-high: #f8fafc;
+            --text-dim: #94a3b8;
+            --border-thin: rgba(212, 175, 55, 0.15);
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-high);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .login-container {
+            background: var(--bg-panel);
+            padding: 50px 40px;
+            border-radius: 32px;
+            width: 100%;
+            max-width: 380px;
+            border: 1px solid var(--border-thin);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            text-align: center;
+            position: relative;
+        }
+
+        /* Línea superior decorativa */
+        .login-container::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 3px;
+            background: var(--primary-gold);
+            border-radius: 0 0 10px 10px;
+        }
+
+        .login-header h2 {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .login-header p {
+            color: var(--gold-muted);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            margin-bottom: 40px;
+        }
+
+        .form-group { text-align: left; margin-bottom: 25px; }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.6rem;
+            color: var(--gold-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            background: #0d1017;
+            border: 1px solid var(--border-thin);
+            border-radius: 14px;
+            color: white;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus { 
+            outline: none; 
+            border-color: var(--primary-gold); 
+            background: #11151d;
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.05);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary-gold);
+            color: #000;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+            filter: brightness(1.1);
+        }
+
+        #mensaje { 
+            margin-top: 25px; 
+            color: var(--text-dim); 
+            font-size: 0.75rem; 
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        .error-text { color: var(--danger) !important; }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-header">
+        <h2>Inicio de Sesión</h2>
+        <p>Universal de Soportes</p>
+    </div>
+
+    <div class="form-group">
+        <label>Correo Institucional</label>
+        <input type="email" id="correo" placeholder="usuario@unisoportes.com">
+    </div>
+
+    <div class="form-group">
+        <label>Credencial de Seguridad (ID)</label>
+        <input type="password" id="clave" placeholder="••••••••">
+    </div>
+
+    <button onclick="login()">Autenticar Ingreso</button>
+
+    <p id="mensaje"></p>
+</div>
+
+<script>
+    function login() {
+        const mensajeElemento = document.getElementById("mensaje");
+        const correo = document.getElementById("correo").value;
+        const clave = document.getElementById("clave").value;
+
+        if (!correo || !clave) {
+            mensajeElemento.innerText = "Error: Complete sus credenciales.";
+            mensajeElemento.classList.add("error-text");
+            return;
+        }
+
+        mensajeElemento.classList.remove("error-text");
+        mensajeElemento.innerText = "Sincronizando con el servidor...";
+
+        fetch("http://localhost:8080/api/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ correo, clave })
+        })
+        .then(res => res.text())
+        .then(respuesta => {
+            if (respuesta.startsWith("OK")) {
+                let nombre = respuesta.split(":")[1].trim();
+                localStorage.setItem("empleado", nombre);
+                window.location.href = "menu.html";
+            } else {
+                mensajeElemento.classList.add("error-text");
+                mensajeElemento.innerText = respuesta;
+            }
+        })
+        .catch(err => {
+            mensajeElemento.classList.add("error-text");
+            mensajeElemento.innerText = "Estado: Servidor Offline (Puerto 8080)";
+        });
+    }
+</script>
+
+</body>
+</html>

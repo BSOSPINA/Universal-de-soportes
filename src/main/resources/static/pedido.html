@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de Pedidos | Universal de Soportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#0f1219; --panel:#1a1f2b; --gold:#d4af37; --gold2:#b08d57; --txt:#f8fafc; --dim:#94a3b8; --border:rgba(212,175,55,0.15); --danger:#ef4444; --success:#22c55e; }
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:30px 40px;}
+        header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+        header h1{font-size:1.5rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;}
+        .btn-back{text-decoration:none;color:var(--dim);font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+
+        /* Layout: izquierda formulario, derecha listado */
+        .layout{display:grid;grid-template-columns:520px 1fr;gap:30px;}
+
+        /* Tarjeta formulario */
+        .card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:0 20px 40px rgba(0,0,0,0.4);}
+        .card-title{font-size:0.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold2);font-weight:700;margin-bottom:18px;}
+
+        label{display:block;font-size:0.6rem;text-transform:uppercase;color:var(--gold2);margin-bottom:5px;font-weight:700;letter-spacing:1px;}
+        label .req{color:var(--danger);}
+        input,select{width:100%;padding:10px 14px;background:#0d1017;border:1px solid var(--border);border-radius:10px;color:white;font-size:0.82rem;transition:0.3s;}
+        input:focus,select:focus{outline:none;border-color:var(--gold);}
+        input.invalid,select.invalid{border-color:var(--danger)!important;}
+        select option{background:#1a1f2b;}
+
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+        .mb{margin-bottom:14px;}
+
+        /* Sección productos */
+        .productos-section{background:#0d1017;border:1px solid var(--border);border-radius:12px;padding:16px;margin:18px 0;}
+        .add-row{display:grid;grid-template-columns:1fr 80px auto;gap:10px;align-items:end;margin-bottom:12px;}
+        .btn-add{padding:10px 16px;background:var(--gold);color:#000;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.75rem;white-space:nowrap;}
+        .btn-add:hover{opacity:0.85;}
+
+        /* Tabla de ítems del pedido */
+        .items-table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+        .items-table th{text-align:left;color:var(--gold2);font-size:0.6rem;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--border);}
+        .items-table td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.04);}
+        .btn-rm{background:transparent;border:none;color:var(--danger);cursor:pointer;font-size:1rem;padding:0 6px;}
+
+        .total-bar{background:rgba(212,175,55,0.08);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+        .total-label{font-size:0.7rem;text-transform:uppercase;color:var(--gold2);}
+        .total-val{font-size:1.3rem;font-weight:700;color:var(--gold);}
+
+        /* Botones acción */
+        .action-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        button.btn-gold{background:var(--gold);color:#000;border:none;border-radius:10px;padding:12px;font-weight:700;text-transform:uppercase;cursor:pointer;font-size:0.75rem;grid-column:span 2;}
+        button.btn-outline{background:transparent;border:1px solid var(--border);color:var(--gold);border-radius:10px;padding:11px;font-weight:700;text-transform:uppercase;cursor:pointer;font-size:0.7rem;}
+        button.btn-danger{background:transparent;border:1px solid rgba(239,68,68,0.3);color:var(--danger);border-radius:10px;padding:11px;font-weight:700;text-transform:uppercase;cursor:pointer;font-size:0.7rem;}
+        button:hover{filter:brightness(1.1);}
+
+        .msg{padding:10px 14px;border-radius:8px;margin-top:12px;display:none;font-size:0.8rem;}
+        .msg-error{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;}
+        .msg-ok{background:rgba(212,175,55,0.1);border:1px solid var(--border);color:var(--gold);}
+
+        /* Listado de pedidos */
+        .orders-list{display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:calc(100vh - 160px);}
+        .order-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;cursor:pointer;transition:0.2s;}
+        .order-card:hover{border-color:var(--gold);background:rgba(212,175,55,0.04);}
+        .order-card.selected{border-color:var(--gold);background:rgba(212,175,55,0.07);}
+        .order-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+        .order-id{font-weight:700;color:var(--gold);font-size:0.9rem;}
+        .badge{padding:4px 10px;border-radius:20px;font-size:0.65rem;font-weight:700;text-transform:uppercase;}
+        .pendiente{background:rgba(100,100,100,0.2);color:#94a3b8;}
+        .en_proceso{background:rgba(234,179,8,0.15);color:#fbbf24;}
+        .finalizado{background:rgba(34,197,94,0.15);color:#4ade80;}
+        .cancelado{background:rgba(239,68,68,0.15);color:#f87171;}
+        .order-client{font-size:0.8rem;color:var(--dim);margin-bottom:8px;}
+        .order-items-preview{font-size:0.75rem;color:var(--dim);border-top:1px solid rgba(255,255,255,0.05);padding-top:10px;margin-top:6px;}
+        .order-total{font-weight:700;color:var(--txt);font-size:0.85rem;}
+    </style>
+</head>
+<body>
+<header>
+    <h1>Módulo de <span style="color:var(--gold)">Pedidos</span></h1>
+    <a href="menu.html" class="btn-back">← Regresar al sistema</a>
+</header>
+
+<div class="layout">
+    <!-- FORMULARIO -->
+    <div class="card">
+        <div class="card-title">Nuevo Pedido</div>
+
+        <div class="grid2">
+            <div class="mb">
+                <label>ID Pedido</label>
+                <input type="text" id="idPedido" readonly placeholder="Auto-generado">
+            </div>
+            <div class="mb">
+                <label>Fecha <span class="req">*</span></label>
+                <input type="date" id="fecha">
+            </div>
+        </div>
+
+        <div class="grid2">
+            <div class="mb">
+                <label>Nº de Seguimiento</label>
+                <input type="text" id="numero" placeholder="Ej: ORD-2026-001">
+            </div>
+            <div class="mb">
+                <label>Estado</label>
+                <select id="estado">
+                    <option value="pendiente">Pendiente</option>
+                    <option value="en_proceso">En Proceso</option>
+                    <option value="finalizado">Finalizado</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb">
+            <label>Cliente <span class="req">*</span></label>
+            <select id="idPersona"><option value="">-- Seleccione un cliente --</option></select>
+        </div>
+
+        <!-- Agregar productos -->
+        <div class="productos-section">
+            <div style="font-size:0.65rem;color:var(--gold2);text-transform:uppercase;font-weight:700;margin-bottom:12px;">Productos del Pedido</div>
+            <div class="add-row">
+                <div>
+                    <label>Producto <span class="req">*</span></label>
+                    <select id="selProducto"><option value="">-- Seleccione --</option></select>
+                </div>
+                <div>
+                    <label>Cantidad</label>
+                    <input type="number" id="selCantidad" value="1" min="1">
+                </div>
+                <div>
+                    <button class="btn-add" onclick="agregarItem()">+ Agregar</button>
+                </div>
+            </div>
+
+            <!-- Tabla de ítems agregados -->
+            <table class="items-table">
+                <thead><tr><th>Producto</th><th>Precio Unit.</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead>
+                <tbody id="itemsBody"><tr><td colspan="5" style="text-align:center;color:var(--dim);padding:14px;">Sin productos agregados</td></tr></tbody>
+            </table>
+        </div>
+
+        <!-- Total -->
+        <div class="total-bar">
+            <span class="total-label">Total del Pedido</span>
+            <span class="total-val" id="totalPedido">$0</span>
+        </div>
+
+        <!-- Botones -->
+        <div class="action-bar">
+            <button class="btn-gold" onclick="guardar()">CONFIRMAR PEDIDO</button>
+            <button class="btn-outline" onclick="actualizarEstado()">CAMBIAR ESTADO</button>
+            <button class="btn-danger" onclick="eliminar()">ELIMINAR PEDIDO</button>
+            <button class="btn-outline" onclick="limpiar()">NUEVO PEDIDO</button>
+        </div>
+
+        <div class="msg msg-error" id="msgError"></div>
+        <div class="msg msg-ok" id="msgOk"></div>
+    </div>
+
+    <!-- LISTADO DE PEDIDOS -->
+    <div class="orders-list" id="ordersList">
+        <div style="color:var(--dim);text-align:center;padding:40px;">Cargando pedidos...</div>
+    </div>
+</div>
+
+<script>
+// ─── Estado local ───────────────────────────────────────────────
+let items = [];          // [{idProd, nombre, precioUnitario, cantidad}]
+let productos = [];      // catálogo completo
+let clientes = [];       // personas
+
+// ─── Utilidades ─────────────────────────────────────────────────
+function mostrarError(msg) {
+    const el=document.getElementById("msgError");
+    el.textContent="❌ "+msg; el.style.display="block";
+    document.getElementById("msgOk").style.display="none";
+    setTimeout(()=>el.style.display="none",5000);
+}
+function mostrarOk(msg) {
+    const el=document.getElementById("msgOk");
+    el.textContent="✓ "+msg; el.style.display="block";
+    document.getElementById("msgError").style.display="none";
+    setTimeout(()=>el.style.display="none",3000);
+}
+
+// ─── Carga inicial ───────────────────────────────────────────────
+async function inicializar() {
+    // Cargar clientes
+    const resP = await fetch("/api/personas");
+    const personas = await resP.json();
+    clientes = personas;
+    const selCliente = document.getElementById("idPersona");
+    personas.filter(p => p.idRol === "ROL001").forEach(p => {
+        const o = document.createElement("option");
+        o.value = p.idPersona;
+        o.textContent = p.idPersona + " — " + p.nombre;
+        selCliente.appendChild(o);
+    });
+
+    // Cargar productos
+    const resProd = await fetch("/api/productos");
+    productos = await resProd.json();
+    const selProd = document.getElementById("selProducto");
+    productos.forEach(p => {
+        const o = document.createElement("option");
+        o.value = p.idProd;
+        o.textContent = p.nombrePro + "  ($" + parseFloat(p.precioUnitario).toLocaleString() + ")";
+        selProd.appendChild(o);
+    });
+
+    // Fecha hoy
+    document.getElementById("fecha").valueAsDate = new Date();
+
+    cargarPedidos();
+}
+
+// ─── Ítems del pedido ────────────────────────────────────────────
+function agregarItem() {
+    const idProd = document.getElementById("selProducto").value;
+    const cantidad = parseInt(document.getElementById("selCantidad").value) || 1;
+    if (!idProd) return mostrarError("Seleccione un producto");
+    if (cantidad < 1) return mostrarError("La cantidad debe ser al menos 1");
+
+    const prod = productos.find(p => p.idProd === idProd);
+    if (!prod) return;
+
+    // Si ya existe, sumar cantidad
+    const existing = items.find(i => i.idProd === idProd);
+    if (existing) {
+        existing.cantidad += cantidad;
+    } else {
+        items.push({ idProd, nombre: prod.nombrePro, precioUnitario: prod.precioUnitario, cantidad });
+    }
+
+    renderItems();
+    document.getElementById("selProducto").value = "";
+    document.getElementById("selCantidad").value = 1;
+}
+
+function quitarItem(idProd) {
+    items = items.filter(i => i.idProd !== idProd);
+    renderItems();
+}
+
+function renderItems() {
+    const tbody = document.getElementById("itemsBody");
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:14px;">Sin productos agregados</td></tr>';
+        document.getElementById("totalPedido").textContent = "$0";
+        return;
+    }
+    let total = 0;
+    tbody.innerHTML = items.map(i => {
+        const subtotal = i.precioUnitario * i.cantidad;
+        total += subtotal;
+        return `<tr>
+            <td><strong>${i.nombre}</strong></td>
+            <td style="color:var(--gold)">$${parseFloat(i.precioUnitario).toLocaleString()}</td>
+            <td><input type="number" value="${i.cantidad}" min="1" style="width:60px;padding:4px 8px;font-size:0.8rem;" onchange="cambiarCantidad('${i.idProd}', this.value)"></td>
+            <td style="color:var(--txt);font-weight:600">$${subtotal.toLocaleString()}</td>
+            <td><button class="btn-rm" onclick="quitarItem('${i.idProd}')" title="Quitar">✕</button></td>
+        </tr>`;
+    }).join("");
+    document.getElementById("totalPedido").textContent = "$" + total.toLocaleString();
+}
+
+function cambiarCantidad(idProd, val) {
+    const item = items.find(i => i.idProd === idProd);
+    if (item) { item.cantidad = parseInt(val) || 1; renderItems(); }
+}
+
+// ─── Guardar pedido completo ─────────────────────────────────────
+function guardar() {
+    const idPersona = document.getElementById("idPersona").value;
+    const fecha = document.getElementById("fecha").value;
+    if (!idPersona) return mostrarError("Seleccione un cliente");
+    if (!fecha) return mostrarError("Ingrese la fecha del pedido");
+    if (items.length === 0) return mostrarError("Agregue al menos un producto al pedido");
+
+    const body = {
+        idPersona,
+        fechaPedido: fecha,
+        numeroPedido: document.getElementById("numero").value || generarNumero(),
+        estadoPedido: document.getElementById("estado").value,
+        items: items.map(i => ({ idProd: i.idProd, cantidad: i.cantidad, precioUnitario: i.precioUnitario }))
+    };
+
+    fetch("/api/pedidos/completo", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+    })
+    .then(res => { if (!res.ok) return res.text().then(t => { throw new Error(t); }); return res.json(); })
+    .then(pedido => {
+        mostrarOk("Pedido " + pedido.idPedido + " registrado correctamente");
+        limpiar();
+        cargarPedidos();
+    })
+    .catch(err => mostrarError(err.message));
+}
+
+function generarNumero() {
+    const now = new Date();
+    return "ORD-" + now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") + "-" + String(Math.floor(Math.random()*999)).padStart(3,"0");
+}
+
+// ─── Cambiar solo el estado ──────────────────────────────────────
+function actualizarEstado() {
+    const id = document.getElementById("idPedido").value;
+    if (!id) return mostrarError("Seleccione un pedido de la lista");
+    const estado = document.getElementById("estado").value;
+    fetch("/api/pedidos/" + id, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ estadoPedido: estado, idPedido: id,
+            idPersona: document.getElementById("idPersona").value,
+            numeroPedido: document.getElementById("numero").value,
+            fechaPedido: document.getElementById("fecha").value })
+    })
+    .then(res => { if (!res.ok) return res.text().then(t => { throw new Error(t); }); return res.json(); })
+    .then(() => { mostrarOk("Estado actualizado a: " + estado); cargarPedidos(); })
+    .catch(err => mostrarError(err.message));
+}
+
+// ─── Eliminar pedido ─────────────────────────────────────────────
+function eliminar() {
+    const id = document.getElementById("idPedido").value;
+    if (!id || !confirm("¿Eliminar el pedido #" + id + " y todos sus productos?")) return;
+    fetch("/api/pedidos/" + id, { method: "DELETE" })
+    .then(res => { if (!res.ok) throw new Error("No se pudo eliminar"); })
+    .then(() => { mostrarOk("Pedido eliminado"); limpiar(); cargarPedidos(); })
+    .catch(err => mostrarError(err.message));
+}
+
+// ─── Cargar lista de pedidos ─────────────────────────────────────
+async function cargarPedidos() {
+    const res = await fetch("/api/pedidos");
+    const pedidos = await res.json();
+    const lista = document.getElementById("ordersList");
+
+    if (pedidos.length === 0) {
+        lista.innerHTML = '<div style="color:var(--dim);text-align:center;padding:40px;">Sin pedidos registrados</div>';
+        return;
+    }
+
+    // Cargar ítems de cada pedido
+    const cards = await Promise.all(pedidos.map(async p => {
+        const resItems = await fetch("/api/pedidos/" + p.idPedido + "/items");
+        const its = await resItems.json();
+        const total = its.reduce((s, i) => s + i.precioUnitario * i.cantidad, 0);
+        const cliente = clientes.find(c => c.idPersona === p.idPersona);
+        const nomCliente = cliente ? cliente.nombre : p.idPersona;
+        const resumen = its.map(i => {
+            const prod = productos.find(pr => pr.idProd === i.idProd);
+            return (prod ? prod.nombrePro : i.idProd) + " x" + i.cantidad;
+        }).join(" · ");
+
+        return `<div class="order-card" onclick="seleccionarPedido('${p.idPedido}', '${p.idPersona}', '${p.fechaPedido}', '${p.numeroPedido||""}', '${p.estadoPedido}')">
+            <div class="order-header">
+                <div>
+                    <div class="order-id">#${p.idPedido}</div>
+                    <div class="order-client">👤 ${nomCliente}</div>
+                </div>
+                <span class="badge ${p.estadoPedido}">${p.estadoPedido.replace("_"," ")}</span>
+            </div>
+            <div class="order-items-preview">
+                <div style="margin-bottom:6px">${resumen || "Sin productos"}</div>
+                <div class="order-total">Total: $${total.toLocaleString()}</div>
+            </div>
+        </div>`;
+    }));
+
+    lista.innerHTML = cards.join("");
+}
+
+function seleccionarPedido(id, idPersona, fecha, numero, estado) {
+    document.getElementById("idPedido").value = id;
+    document.getElementById("idPersona").value = idPersona;
+    document.getElementById("fecha").value = fecha;
+    document.getElementById("numero").value = numero;
+    document.getElementById("estado").value = estado;
+
+    // Cargar items del pedido seleccionado
+    fetch("/api/pedidos/" + id + "/items").then(r => r.json()).then(its => {
+        items = its.map(i => {
+            const prod = productos.find(p => p.idProd === i.idProd);
+            return { idProd: i.idProd, nombre: prod ? prod.nombrePro : i.idProd, precioUnitario: i.precioUnitario, cantidad: i.cantidad };
+        });
+        renderItems();
+    });
+
+    document.querySelectorAll(".order-card").forEach(c => c.classList.remove("selected"));
+    event.currentTarget.classList.add("selected");
+}
+
+function limpiar() {
+    document.getElementById("idPedido").value = "";
+    document.getElementById("idPersona").value = "";
+    document.getElementById("numero").value = "";
+    document.getElementById("estado").value = "pendiente";
+    document.getElementById("fecha").valueAsDate = new Date();
+    items = [];
+    renderItems();
+    document.querySelectorAll(".order-card").forEach(c => c.classList.remove("selected"));
+}
+
+inicializar();
+</script>
+</body>
+</html>

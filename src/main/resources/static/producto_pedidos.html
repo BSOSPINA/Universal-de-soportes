@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Pedidos | Universal de Soportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#0f1219;--panel:#1a1f2b;--gold:#d4af37;--gold2:#b08d57;--txt:#f8fafc;--dim:#94a3b8;--border:rgba(212,175,55,0.15);--danger:#ef4444;--success:#22c55e;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:30px 40px;}
+        header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+        header h1{font-size:1.4rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;}
+        .btn-back{text-decoration:none;color:var(--dim);font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+        .btn-back:hover{color:var(--gold);}
+
+        /* Layout principal */
+        .layout{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start;}
+
+        /* Panel izquierdo: lista de pedidos */
+        .pedidos-panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+        .pedidos-panel-header{padding:18px 20px;background:rgba(0,0,0,0.2);font-size:0.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold2);font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+        .pedidos-list{max-height:calc(100vh - 200px);overflow-y:auto;}
+        .pedido-item{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:0.2s;}
+        .pedido-item:hover{background:rgba(212,175,55,0.05);}
+        .pedido-item.active{background:rgba(212,175,55,0.1);border-left:3px solid var(--gold);}
+        .pedido-item-id{font-weight:700;color:var(--gold);font-size:0.85rem;}
+        .pedido-item-sub{font-size:0.72rem;color:var(--dim);margin-top:4px;}
+        .badge{padding:3px 8px;border-radius:20px;font-size:0.6rem;font-weight:700;text-transform:uppercase;display:inline-block;}
+        .pendiente{background:rgba(100,100,100,0.2);color:#94a3b8;}
+        .en_proceso{background:rgba(234,179,8,0.15);color:#fbbf24;}
+        .finalizado{background:rgba(34,197,94,0.15);color:#4ade80;}
+        .cancelado{background:rgba(239,68,68,0.15);color:#f87171;}
+
+        /* Panel derecho: detalle */
+        .detalle-panel{display:flex;flex-direction:column;gap:20px;}
+
+        /* Tarjeta resumen del pedido */
+        .resumen-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:24px;}
+        .resumen-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+        .resumen-item label{font-size:0.6rem;text-transform:uppercase;color:var(--gold2);letter-spacing:1px;font-weight:700;display:block;margin-bottom:5px;}
+        .resumen-item .val{font-size:0.9rem;font-weight:600;}
+        .resumen-item .val.gold{color:var(--gold);}
+
+        /* Tarjeta cliente */
+        .cliente-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:center;}
+        .avatar{width:48px;height:48px;border-radius:50%;background:rgba(212,175,55,0.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+        .cliente-info label{font-size:0.6rem;text-transform:uppercase;color:var(--gold2);font-weight:700;}
+        .cliente-info .nombre{font-size:1rem;font-weight:700;margin:4px 0;}
+        .cliente-info .sub{font-size:0.75rem;color:var(--dim);}
+
+        /* Tabla de productos */
+        .productos-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+        .card-header{padding:18px 24px;background:rgba(0,0,0,0.2);display:flex;justify-content:space-between;align-items:center;}
+        .card-header-title{font-size:0.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold2);font-weight:700;}
+        table{width:100%;border-collapse:collapse;}
+        thead{background:rgba(0,0,0,0.15);}
+        th{padding:14px 20px;text-align:left;font-size:0.6rem;color:var(--gold2);text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+        td{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.85rem;}
+        tbody tr:hover{background:rgba(212,175,55,0.03);}
+
+        .prod-name{font-weight:700;}
+        .prod-id{font-size:0.7rem;color:var(--dim);margin-top:3px;}
+        .price-gold{color:var(--gold);font-weight:700;}
+        .qty-badge{background:rgba(255,255,255,0.07);padding:4px 10px;border-radius:8px;font-weight:600;}
+
+        /* Footer total */
+        .total-footer{padding:18px 24px;background:rgba(212,175,55,0.06);border-top:1px solid var(--border);display:flex;justify-content:flex-end;align-items:center;gap:20px;}
+        .total-footer .label{font-size:0.7rem;text-transform:uppercase;color:var(--gold2);font-weight:700;}
+        .total-footer .total-val{font-size:1.5rem;font-weight:700;color:var(--gold);}
+
+        /* Vacío */
+        .empty{text-align:center;padding:60px;color:var(--dim);}
+        .empty-icon{font-size:3rem;margin-bottom:14px;}
+
+        /* Cargando */
+        .loading{text-align:center;padding:40px;color:var(--dim);font-size:0.85rem;}
+    </style>
+</head>
+<body>
+<header>
+    <h1>Detalle de <span style="color:var(--gold)">Pedidos</span></h1>
+    <a href="menu.html" class="btn-back">← Volver al panel</a>
+</header>
+
+<div class="layout">
+    <!-- Lista de pedidos -->
+    <div class="pedidos-panel">
+        <div class="pedidos-panel-header">
+            <span>Pedidos registrados</span>
+            <span id="totalPedidos" style="color:var(--gold)">—</span>
+        </div>
+        <div class="pedidos-list" id="pedidosList">
+            <div class="loading">Cargando pedidos...</div>
+        </div>
+    </div>
+
+    <!-- Detalle -->
+    <div class="detalle-panel" id="detallePanel">
+        <div class="empty">
+            <div class="empty-icon">📋</div>
+            <div>Selecciona un pedido para ver su detalle completo</div>
+        </div>
+    </div>
+</div>
+
+<script>
+let pedidos = [], productos = [], personas = [];
+
+async function inicializar() {
+    const [rPed, rProd, rPers] = await Promise.all([
+        fetch("/api/pedidos"),
+        fetch("/api/productos"),
+        fetch("/api/personas")
+    ]);
+    pedidos  = await rPed.json();
+    productos = await rProd.json();
+    personas  = await rPers.json();
+
+    document.getElementById("totalPedidos").textContent = pedidos.length + " pedidos";
+
+    const lista = document.getElementById("pedidosList");
+    if (!pedidos.length) {
+        lista.innerHTML = '<div class="loading">Sin pedidos registrados</div>';
+        return;
+    }
+
+    lista.innerHTML = pedidos.map(p => {
+        const cliente = personas.find(c => c.idPersona === p.idPersona);
+        const nomCliente = cliente ? cliente.nombre : p.idPersona;
+        return `<div class="pedido-item" id="pi-${p.idPedido}" onclick="verDetalle('${p.idPedido}')">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div class="pedido-item-id">#${p.idPedido}</div>
+                <span class="badge ${p.estadoPedido}">${p.estadoPedido.replace("_"," ")}</span>
+            </div>
+            <div class="pedido-item-sub">👤 ${nomCliente}</div>
+            <div class="pedido-item-sub">📅 ${p.fechaPedido || "—"} &nbsp;|&nbsp; ${p.numeroPedido || "Sin número"}</div>
+        </div>`;
+    }).join("");
+}
+
+async function verDetalle(idPedido) {
+    // Marcar activo
+    document.querySelectorAll(".pedido-item").forEach(el => el.classList.remove("active"));
+    document.getElementById("pi-" + idPedido).classList.add("active");
+
+    const pedido   = pedidos.find(p => p.idPedido === idPedido);
+    const cliente  = personas.find(c => c.idPersona === pedido.idPersona);
+    const items    = await (await fetch("/api/pedidos/" + idPedido + "/items")).json();
+    const total    = items.reduce((s, i) => s + i.precioUnitario * i.cantidad, 0);
+
+    const panel = document.getElementById("detallePanel");
+    panel.innerHTML = `
+        <!-- Resumen -->
+        <div class="resumen-card">
+            <div class="resumen-grid">
+                <div class="resumen-item">
+                    <label>ID Pedido</label>
+                    <div class="val gold">#${pedido.idPedido}</div>
+                </div>
+                <div class="resumen-item">
+                    <label>Nº Seguimiento</label>
+                    <div class="val">${pedido.numeroPedido || "—"}</div>
+                </div>
+                <div class="resumen-item">
+                    <label>Fecha</label>
+                    <div class="val">${pedido.fechaPedido || "—"}</div>
+                </div>
+                <div class="resumen-item">
+                    <label>Estado</label>
+                    <div><span class="badge ${pedido.estadoPedido}">${pedido.estadoPedido.replace("_"," ")}</span></div>
+                </div>
+                <div class="resumen-item">
+                    <label>Total ítems</label>
+                    <div class="val">${items.reduce((s,i) => s + i.cantidad, 0)} unidades</div>
+                </div>
+                <div class="resumen-item">
+                    <label>Productos distintos</label>
+                    <div class="val">${items.length}</div>
+                </div>
+                <div class="resumen-item" style="grid-column:span 2">
+                    <label>Total del Pedido</label>
+                    <div class="val gold" style="font-size:1.3rem">$${total.toLocaleString()}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cliente -->
+        <div class="cliente-card">
+            <div class="avatar">👤</div>
+            <div class="cliente-info">
+                <label>Cliente</label>
+                <div class="nombre">${cliente ? cliente.nombre : pedido.idPersona}</div>
+                <div class="sub">
+                    ${cliente ? (cliente.tipoIdentificacion + " " + cliente.numeroIdentificacion) : "—"}
+                    &nbsp;·&nbsp;
+                    📞 ${cliente ? cliente.telefono : "—"}
+                    &nbsp;·&nbsp;
+                    ✉️ ${cliente ? cliente.correo : "—"}
+                </div>
+                <div class="sub" style="margin-top:4px">📍 ${cliente ? (cliente.direccion || "Sin dirección") : "—"}</div>
+            </div>
+        </div>
+
+        <!-- Productos del pedido -->
+        <div class="productos-card">
+            <div class="card-header">
+                <span class="card-header-title">Productos del pedido</span>
+            </div>
+            ${items.length === 0
+                ? '<div class="empty"><div class="empty-icon">📦</div><div>Este pedido no tiene productos</div></div>'
+                : `<table>
+                    <thead><tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Subtotal</th>
+                    </tr></thead>
+                    <tbody>
+                        ${items.map(i => {
+                            const prod = productos.find(p => p.idProd === i.idProd);
+                            const subtotal = i.precioUnitario * i.cantidad;
+                            return `<tr>
+                                <td>
+                                    <div class="prod-name">${prod ? prod.nombrePro : i.idProd}</div>
+                                    <div class="prod-id">${i.idProd} ${prod ? "· " + (prod.descripcionProducto || "") : ""}</div>
+                                </td>
+                                <td><span class="qty-badge">${i.cantidad}</span></td>
+                                <td class="price-gold">$${parseFloat(i.precioUnitario).toLocaleString()}</td>
+                                <td class="price-gold">$${subtotal.toLocaleString()}</td>
+                            </tr>`;
+                        }).join("")}
+                    </tbody>
+                </table>
+                <div class="total-footer">
+                    <span class="label">Total</span>
+                    <span class="total-val">$${total.toLocaleString()}</span>
+                </div>`
+            }
+        </div>
+    `;
+}
+
+inicializar();
+</script>
+</body>
+</html>

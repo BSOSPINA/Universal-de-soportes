@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Proveedores | Universal de Soportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#0f1219;--panel:#1a1f2b;--gold:#d4af37;--gold2:#b08d57;--txt:#f8fafc;--dim:#94a3b8;--border:rgba(212,175,55,0.12);--danger:#ef4444;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--txt);padding:30px;}
+        .container{max-width:1200px;margin:auto;}
+        header{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+        header h2{font-weight:700;text-transform:uppercase;letter-spacing:2px;margin:0;font-size:1.2rem;}
+        .btn-back{text-decoration:none;color:var(--gold);font-weight:700;font-size:0.7rem;letter-spacing:1px;}
+        .main-layout{display:grid;grid-template-columns:380px 1fr;gap:30px;}
+
+        /* Formulario */
+        .form-card{background:var(--panel);padding:26px;border-radius:24px;border:1px solid var(--border);height:fit-content;box-shadow:0 20px 40px rgba(0,0,0,0.3);position:sticky;top:30px;}
+        .form-group{margin-bottom:16px;}
+        label{display:block;font-size:0.6rem;text-transform:uppercase;color:var(--gold2);margin-bottom:6px;font-weight:700;letter-spacing:1px;}
+        label .req{color:var(--danger);}
+        input,select{width:100%;padding:11px 14px;background:#0d1017;border:1px solid var(--border);border-radius:10px;color:white;font-size:0.85rem;transition:0.3s;font-family:'Plus Jakarta Sans',sans-serif;}
+        input:focus,select:focus{border-color:var(--gold);outline:none;}
+        input.invalid,select.invalid{border-color:var(--danger)!important;}
+        input[readonly]{opacity:0.5;cursor:default;}
+        select option{background:#1a1f2b;}
+
+        /* Dirección estructurada */
+        .dir-box{background:#0d1017;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:4px;}
+        .dir-row{display:grid;grid-template-columns:140px 65px 95px;gap:8px;margin-bottom:8px;}
+        .dir-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+        .dir-lbl{font-size:0.58rem;color:var(--gold2);text-transform:uppercase;margin-bottom:4px;font-weight:700;}
+        .dir-preview{background:rgba(212,175,55,0.07);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.78rem;color:var(--gold);font-family:monospace;margin-top:8px;}
+
+        .button-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;}
+        button{padding:12px;font-weight:700;text-transform:uppercase;font-size:0.68rem;border:none;border-radius:10px;cursor:pointer;transition:0.3s;}
+        .btn-save{background:var(--gold);color:#000;grid-column:span 2;}
+        .btn-edit{background:#2e3545;color:white;}
+        .btn-delete{background:transparent;border:1px solid var(--danger);color:var(--danger);}
+        .btn-clear{background:transparent;color:var(--dim);font-size:0.6rem;grid-column:span 2;}
+        button:hover{transform:translateY(-2px);filter:brightness(1.1);}
+
+        .msg{padding:10px 14px;border-radius:8px;margin-top:12px;display:none;font-size:0.78rem;}
+        .msg-error{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;}
+        .msg-ok{background:rgba(212,175,55,0.1);border:1px solid var(--border);color:var(--gold);}
+
+        /* Tabla */
+        .table-container{background:var(--panel);border-radius:24px;border:1px solid var(--border);overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.3);}
+        table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+        thead{background:rgba(0,0,0,0.2);color:var(--gold2);}
+        th,td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--border);}
+        tbody tr:hover{background:rgba(212,175,55,0.03);cursor:pointer;}
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h2>Módulo de <span style="color:var(--gold)">Proveedores</span></h2>
+        <a href="menu.html" class="btn-back">← VOLVER AL PANEL</a>
+    </header>
+    <div class="main-layout">
+        <div class="form-card">
+            <div class="form-group">
+                <label>ID Registro</label>
+                <input type="text" id="idProv" readonly placeholder="Auto-asignado">
+            </div>
+            <div class="form-group">
+                <label>Razón Social / Empresa <span class="req">*</span></label>
+                <input type="text" id="nombre" placeholder="Nombre comercial">
+            </div>
+            <div class="form-group">
+                <label>Teléfono Corporativo <span class="req">*</span></label>
+                <input type="text" id="telefono" placeholder="3101234567" maxlength="15">
+            </div>
+            <div class="form-group">
+                <label>Canal Digital (Email) <span class="req">*</span></label>
+                <input type="email" id="correo" placeholder="contacto@proveedor.com">
+            </div>
+
+            <!-- Dirección estructurada -->
+            <div class="form-group">
+                <label>Ubicación Física <span class="req">*</span></label>
+                <div class="dir-box">
+                    <div class="dir-row">
+                        <div>
+                            <div class="dir-lbl">Tipo vía *</div>
+                            <select id="dirTipo" onchange="construirDir()">
+                                <option value="">-- Tipo --</option>
+                                <option>Calle</option><option>Carrera</option><option>Avenida</option>
+                                <option>Diagonal</option><option>Transversal</option><option>Circular</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="dir-lbl">Número *</div>
+                            <input type="text" id="dirNum" placeholder="45" oninput="construirDir()">
+                        </div>
+                        <div>
+                            <div class="dir-lbl"># Cruce *</div>
+                            <input type="text" id="dirCruce" placeholder="23-67" oninput="construirDir()">
+                        </div>
+                    </div>
+                    <div class="dir-row2">
+                        <div>
+                            <div class="dir-lbl">Barrio / Zona</div>
+                            <input type="text" id="dirBarrio" placeholder="Centro" oninput="construirDir()">
+                        </div>
+                        <div>
+                            <div class="dir-lbl">Ciudad *</div>
+                            <select id="dirCiudad" onchange="construirDir()">
+                                <option value="">-- Ciudad --</option>
+                                <option>Bogotá</option><option>Medellín</option><option>Cali</option>
+                                <option>Barranquilla</option><option>Cartagena</option><option>Bucaramanga</option>
+                                <option>Pereira</option><option>Manizales</option><option>Santa Marta</option>
+                                <option>Ibagué</option><option>Villavicencio</option><option>Pasto</option>
+                                <option>Neiva</option><option>Armenia</option><option>Tunja</option>
+                                <option>Valledupar</option><option>Montería</option><option>Sincelejo</option>
+                                <option>Riohacha</option><option>Quibdó</option><option>Yopal</option>
+                                <option>Arauca</option><option>Otra</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="dir-preview" id="dirPreview">Calle 45 #23-67, Bogotá</div>
+                </div>
+            </div>
+
+            <div class="button-grid">
+                <button class="btn-save" onclick="guardar()">Vincular Proveedor</button>
+                <button class="btn-edit" onclick="editar()">Actualizar</button>
+                <button class="btn-delete" onclick="eliminar()">Remover</button>
+                <button class="btn-clear" onclick="limpiar()">Limpiar Formulario</button>
+            </div>
+            <div class="msg msg-error" id="msgError"></div>
+            <div class="msg msg-ok" id="msgOk"></div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead><tr><th>Ref.</th><th>Razón Social</th><th>Contacto Directo</th><th>Ubicación</th></tr></thead>
+                <tbody id="tabla"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+const url = "/api/proveedores";
+
+function mostrarError(msg){const el=document.getElementById("msgError");el.textContent="❌ "+msg;el.style.display="block";document.getElementById("msgOk").style.display="none";setTimeout(()=>el.style.display="none",5000);}
+function mostrarOk(msg){const el=document.getElementById("msgOk");el.textContent="✓ "+msg;el.style.display="block";document.getElementById("msgError").style.display="none";setTimeout(()=>el.style.display="none",3000);}
+
+function construirDir(){
+    const tipo=document.getElementById("dirTipo").value;
+    const num=document.getElementById("dirNum").value.trim();
+    const cruce=document.getElementById("dirCruce").value.trim();
+    const barrio=document.getElementById("dirBarrio").value.trim();
+    const ciudad=document.getElementById("dirCiudad").value;
+    let dir=(tipo&&num&&cruce)?tipo+" "+num+" #"+cruce+(barrio?", "+barrio:"")+(ciudad?", "+ciudad:""):"Completa los campos...";
+    document.getElementById("dirPreview").textContent=dir;
+}
+
+function getDireccion(){
+    const tipo=document.getElementById("dirTipo").value;
+    const num=document.getElementById("dirNum").value.trim();
+    const cruce=document.getElementById("dirCruce").value.trim();
+    const barrio=document.getElementById("dirBarrio").value.trim();
+    const ciudad=document.getElementById("dirCiudad").value;
+    if(!tipo||!num||!cruce||!ciudad) return null;
+    return tipo+" "+num+" #"+cruce+(barrio?", "+barrio:"")+", "+ciudad;
+}
+
+function validar(){
+    const reqs=[
+        {id:"nombre", msg:"Ingrese la razón social del proveedor"},
+        {id:"telefono", msg:"Ingrese el teléfono corporativo"},
+        {id:"correo", msg:"Ingrese el correo electrónico"},
+        {id:"dirTipo", msg:"Seleccione el tipo de vía"},
+        {id:"dirNum", msg:"Ingrese el número de la vía"},
+        {id:"dirCruce", msg:"Ingrese el cruce de la dirección"},
+        {id:"dirCiudad", msg:"Seleccione la ciudad"},
+    ];
+    for(const r of reqs){
+        const el=document.getElementById(r.id);
+        if(!el.value||!el.value.trim()){el.classList.add("invalid");mostrarError(r.msg);el.focus();return false;}
+        el.classList.remove("invalid");
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById("correo").value)){
+        document.getElementById("correo").classList.add("invalid");
+        mostrarError("Ingrese un correo electrónico válido");return false;
+    }
+    if(!/^\d{7,15}$/.test(document.getElementById("telefono").value)){
+        document.getElementById("telefono").classList.add("invalid");
+        mostrarError("El teléfono debe tener entre 7 y 15 dígitos");return false;
+    }
+    return true;
+}
+
+function buildObj(){
+    return {
+        nombre: document.getElementById("nombre").value.trim(),
+        direccion: getDireccion(),
+        telefono: document.getElementById("telefono").value.trim(),
+        correo: document.getElementById("correo").value.trim()
+    };
+}
+
+function cargar(){
+    fetch(url).then(r=>r.json()).then(data=>{
+        let filas="";
+        data.forEach(p=>{
+            filas+=`<tr onclick="seleccionar('${p.idProv}','${p.nombre}','${p.direccion||""}','${p.telefono}','${p.correo}')">
+                <td style="color:var(--gold);font-weight:700">#${p.idProv}</td>
+                <td><strong>${p.nombre}</strong></td>
+                <td><div style="font-weight:600">${p.telefono}</div><div style="color:var(--dim);font-size:0.75rem">${p.correo}</div></td>
+                <td style="color:var(--dim)">${p.direccion||"—"}</td>
+            </tr>`;
+        });
+        document.getElementById("tabla").innerHTML=filas||"<tr><td colspan='4' style='text-align:center;color:var(--dim);padding:24px'>No hay proveedores registrados</td></tr>";
+    }).catch(()=>mostrarError("No se pudo cargar la tabla"));
+}
+
+function seleccionar(id,nombre,direccion,telefono,correo){
+    document.getElementById("idProv").value=id;
+    document.getElementById("nombre").value=nombre;
+    document.getElementById("telefono").value=telefono;
+    document.getElementById("correo").value=correo;
+    // Parsear dirección
+    const m=direccion.match(/^(Calle|Carrera|Avenida|Diagonal|Transversal|Circular)\s+(\S+)\s+#(\S+)(?:,\s*([^,]+))?(?:,\s*(.+))?$/);
+    if(m){
+        document.getElementById("dirTipo").value=m[1]||"";
+        document.getElementById("dirNum").value=m[2]||"";
+        document.getElementById("dirCruce").value=m[3]||"";
+        document.getElementById("dirBarrio").value=m[4]?m[4].trim():"";
+        document.getElementById("dirCiudad").value=m[5]?m[5].trim():"";
+    }
+    construirDir();
+}
+
+function guardar(){
+    if(!validar()) return;
+    const obj=buildObj();
+    fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)})
+    .then(res=>{if(!res.ok) return res.text().then(t=>{throw new Error(t);});return res.json();})
+    .then(()=>{mostrarOk("Proveedor registrado correctamente");limpiar();cargar();})
+    .catch(err=>mostrarError("Error al guardar: "+err.message));
+}
+
+function editar(){
+    const id=document.getElementById("idProv").value;
+    if(!id) return mostrarError("Seleccione un proveedor de la tabla");
+    if(!validar()) return;
+    const obj=buildObj(); obj.idProv=id;
+    fetch(url+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)})
+    .then(res=>{if(!res.ok) return res.text().then(t=>{throw new Error(t);});return res.json();})
+    .then(()=>{mostrarOk("Proveedor actualizado");limpiar();cargar();})
+    .catch(err=>mostrarError("Error al actualizar: "+err.message));
+}
+
+function eliminar(){
+    const id=document.getElementById("idProv").value;
+    const nombre=document.getElementById("nombre").value;
+    if(!id||!confirm("¿Eliminar a "+nombre+"?")) return;
+    fetch(url+"/"+id,{method:"DELETE"})
+    .then(res=>{if(!res.ok) throw new Error("No se pudo eliminar");})
+    .then(()=>{mostrarOk("Proveedor eliminado");limpiar();cargar();})
+    .catch(err=>mostrarError(err.message));
+}
+
+function limpiar(){
+    document.querySelectorAll("input").forEach(i=>{i.value="";i.classList.remove("invalid");});
+    document.querySelectorAll("select").forEach(s=>{s.value="";s.classList.remove("invalid");});
+    document.getElementById("dirPreview").textContent="Calle 45 #23-67, Bogotá";
+}
+
+cargar();
+</script>
+</body>
+</html>

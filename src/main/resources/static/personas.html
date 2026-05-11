@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de Personas | Universal de Soportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-deep:#0f1219; --bg-panel:#1a1f2b; --primary-gold:#d4af37; --gold-muted:#b08d57; --text-high:#f8fafc; --text-dim:#94a3b8; --border-thin:rgba(212,175,55,0.15); --danger:#ef4444; }
+        body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg-deep); color:var(--text-high); margin:0; padding:30px; min-height:100vh; }
+        .container { max-width:1550px; margin:auto; }
+        header { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; padding-bottom:20px; border-bottom:1px solid var(--border-thin); }
+        header h2 { font-weight:700; text-transform:uppercase; letter-spacing:2px; margin:0; font-size:1.3rem; }
+        .btn-back { text-decoration:none; color:var(--gold-muted); font-weight:700; font-size:0.75rem; }
+        .main-layout { display:grid; grid-template-columns:480px 1fr; gap:30px; }
+        .form-card { background:var(--bg-panel); padding:25px; border-radius:24px; border:1px solid var(--border-thin); height:fit-content; box-shadow:0 20px 40px rgba(0,0,0,0.3); }
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .full-width { grid-column:span 2; }
+        .form-group { margin-bottom:4px; }
+        label { display:block; font-size:0.6rem; text-transform:uppercase; color:var(--gold-muted); margin-bottom:5px; font-weight:700; letter-spacing:1px; }
+        label .req { color:var(--danger); }
+        input, select { width:100%; padding:9px 13px; background:#0d1017; border:1px solid var(--border-thin); border-radius:10px; color:white; font-size:0.8rem; box-sizing:border-box; transition:0.3s; }
+        input:focus, select:focus { border-color:var(--primary-gold); outline:none; }
+        input.invalid, select.invalid { border-color:var(--danger) !important; }
+        select option { background:#1a1f2b; }
+        .section-sep { grid-column:span 2; border:none; border-top:1px solid var(--border-thin); margin:8px 0; }
+        /* Dirección */
+        .dir-builder { grid-column:span 2; background:#0d1017; border:1px solid var(--border-thin); border-radius:10px; padding:12px; }
+        .dir-row { display:grid; grid-template-columns:150px 70px 100px; gap:8px; margin-bottom:8px; }
+        .dir-row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .dir-lbl { font-size:0.6rem; color:var(--gold-muted); margin-bottom:4px; text-transform:uppercase; }
+        .dir-preview { margin-top:10px; background:rgba(212,175,55,0.08); border:1px solid var(--border-thin); border-radius:8px; padding:8px 12px; font-size:0.8rem; color:var(--primary-gold); font-family:monospace; }
+        .button-group { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
+        button { padding:11px; font-weight:700; text-transform:uppercase; border:none; border-radius:10px; cursor:pointer; transition:0.3s; font-size:0.65rem; }
+        .btn-save { background:var(--primary-gold); color:#000; }
+        .btn-edit { background:rgba(255,255,255,0.05); color:var(--text-high); border:1px solid var(--border-thin); }
+        .btn-delete { background:transparent; border:1px solid rgba(239,68,68,0.3); color:var(--danger); }
+        .btn-clear { background:transparent; color:var(--text-dim); border:1px solid rgba(255,255,255,0.05); }
+        .table-container { background:var(--bg-panel); border-radius:24px; border:1px solid var(--border-thin); overflow:hidden; }
+        table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+        thead { background:rgba(0,0,0,0.2); }
+        th { padding:18px; text-align:left; color:var(--gold-muted); text-transform:uppercase; font-size:0.65rem; }
+        td { padding:14px 18px; border-bottom:1px solid rgba(255,255,255,0.03); }
+        tbody tr:hover { background:rgba(212,175,55,0.03); cursor:pointer; }
+        .msg { padding:10px 14px; border-radius:8px; margin-top:12px; display:none; font-size:0.8rem; }
+        .msg-error { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; }
+        .msg-ok { background:rgba(212,175,55,0.1); border:1px solid var(--border-thin); color:var(--primary-gold); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h2>Módulo de <span style="color:var(--primary-gold)">Personas</span></h2>
+        <a href="menu.html" class="btn-back">← REGRESAR AL SISTEMA</a>
+    </header>
+    <div class="main-layout">
+        <div class="form-card">
+            <div class="form-grid">
+                <div class="form-group"><label>ID Interno</label><input type="text" id="idPersona" readonly placeholder="Auto"></div>
+                <div class="form-group">
+                    <label>Grupo RH</label>
+                    <select id="rh">
+                        <option value="">-- RH --</option>
+                        <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+                        <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+                    </select>
+                </div>
+                <div class="form-group full-width"><label>Nombre Completo <span class="req">*</span></label><input type="text" id="nombre" placeholder="Ej: Carlos Rodríguez"></div>
+                <div class="form-group">
+                    <label>Tipo Doc. <span class="req">*</span></label>
+                    <select id="tipoId">
+                        <option value="">-- Tipo --</option>
+                        <option value="CC">CC</option><option value="CE">CE</option>
+                        <option value="NIT">NIT</option><option value="PA">Pasaporte</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Nº Documento <span class="req">*</span></label><input type="text" id="numId" placeholder="1234567890"></div>
+                <div class="form-group full-width"><label>Email <span class="req">*</span></label><input type="email" id="correo" placeholder="usuario@correo.com"></div>
+                <div class="form-group"><label>Teléfono <span class="req">*</span></label><input type="text" id="telefono" placeholder="3101112233" maxlength="15"></div>
+                <div class="form-group">
+                    <label>Cargo</label>
+                    <select id="cargo">
+                        <option value="">-- Sin cargo --</option>
+                        <option>Administrador</option><option>Gerente</option><option>Vendedor</option>
+                        <option>Cajero</option><option>Bodeguero</option>
+                    </select>
+                </div>
+                <hr class="section-sep">
+                <!-- Dirección estructurada -->
+                <div class="dir-builder">
+                    <div style="font-size:0.65rem;color:var(--gold-muted);text-transform:uppercase;margin-bottom:10px;font-weight:700;">Dirección de Residencia <span class="req">*</span></div>
+                    <div class="dir-row">
+                        <div><div class="dir-lbl">Tipo vía *</div>
+                            <select id="dirTipo" onchange="construirDir()">
+                                <option value="">-- Tipo --</option>
+                                <option>Calle</option><option>Carrera</option><option>Avenida</option>
+                                <option>Diagonal</option><option>Transversal</option><option>Circular</option>
+                            </select>
+                        </div>
+                        <div><div class="dir-lbl">Número *</div><input type="text" id="dirNum" placeholder="50" oninput="construirDir()"></div>
+                        <div><div class="dir-lbl"># Cruce *</div><input type="text" id="dirCruce" placeholder="20-30" oninput="construirDir()"></div>
+                    </div>
+                    <div class="dir-row2">
+                        <div><div class="dir-lbl">Barrio / Sector</div><input type="text" id="dirBarrio" placeholder="Chapinero" oninput="construirDir()"></div>
+                        <div><div class="dir-lbl">Ciudad *</div>
+                            <select id="dirCiudad" onchange="construirDir()">
+                                <option value="">-- Ciudad --</option>
+                                <option>Bogotá</option><option>Medellín</option><option>Cali</option>
+                                <option>Barranquilla</option><option>Cartagena</option><option>Bucaramanga</option>
+                                <option>Pereira</option><option>Manizales</option><option>Santa Marta</option>
+                                <option>Ibagué</option><option>Villavicencio</option><option>Pasto</option>
+                                <option>Neiva</option><option>Armenia</option><option>Tunja</option><option>Otra</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="dir-preview" id="dirPreview">Calle 50 #20-30, Bogotá</div>
+                </div>
+                <hr class="section-sep">
+                <div class="form-group">
+                    <label>Rol <span class="req">*</span></label>
+                    <select id="idRol">
+                        <option value="">-- Selección --</option>
+                        <option value="ROL001">Cliente</option>
+                        <option value="ROL002">Empleado</option>
+                        <option value="ROL003">Proveedor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Supervisor Asignado</label>
+                    <select id="empleadoAsignado"><option value="">-- Ninguno --</option></select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-save" onclick="guardar()">Registrar</button>
+                <button class="btn-edit" onclick="editar()">Actualizar</button>
+                <button class="btn-delete" onclick="eliminar()">Eliminar</button>
+                <button class="btn-clear" onclick="limpiar()">Limpiar</button>
+            </div>
+            <div class="msg msg-error" id="msgError"></div>
+            <div class="msg msg-ok" id="msgOk"></div>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>Identidad</th><th>Documento</th><th>Contacto</th><th>Cargo</th><th>Email</th></tr></thead>
+                <tbody id="tabla"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+const url = "/api/personas";
+
+function mostrarError(msg) {
+    const el = document.getElementById("msgError");
+    el.textContent = "❌ " + msg; el.style.display = "block";
+    document.getElementById("msgOk").style.display = "none";
+    setTimeout(() => el.style.display = "none", 5000);
+}
+function mostrarOk(msg) {
+    const el = document.getElementById("msgOk");
+    el.textContent = "✓ " + msg; el.style.display = "block";
+    document.getElementById("msgError").style.display = "none";
+    setTimeout(() => el.style.display = "none", 3000);
+}
+
+function construirDir() {
+    const tipo = document.getElementById("dirTipo").value;
+    const num  = document.getElementById("dirNum").value.trim();
+    const cruce= document.getElementById("dirCruce").value.trim();
+    const barrio=document.getElementById("dirBarrio").value.trim();
+    const ciudad=document.getElementById("dirCiudad").value;
+    let dir = (tipo && num && cruce)
+        ? tipo+" "+num+" #"+cruce+(barrio?", "+barrio:"")+(ciudad?", "+ciudad:"")
+        : "Completa los campos de dirección...";
+    document.getElementById("dirPreview").textContent = dir;
+}
+
+function getDireccion() {
+    const tipo=document.getElementById("dirTipo").value, num=document.getElementById("dirNum").value.trim(),
+          cruce=document.getElementById("dirCruce").value.trim(), barrio=document.getElementById("dirBarrio").value.trim(),
+          ciudad=document.getElementById("dirCiudad").value;
+    if (!tipo||!num||!cruce||!ciudad) return null;
+    return tipo+" "+num+" #"+cruce+(barrio?", "+barrio:"")+", "+ciudad;
+}
+
+function validar() {
+    const reqs = [
+        {id:"nombre", msg:"El nombre es obligatorio"},
+        {id:"tipoId", msg:"Seleccione el tipo de documento"},
+        {id:"numId", msg:"Ingrese el número de documento"},
+        {id:"telefono", msg:"Ingrese el teléfono"},
+        {id:"correo", msg:"Ingrese el correo"},
+        {id:"idRol", msg:"Seleccione un rol"},
+        {id:"dirTipo", msg:"Seleccione el tipo de vía"},
+        {id:"dirNum", msg:"Ingrese el número de la vía"},
+        {id:"dirCruce", msg:"Ingrese el cruce de la dirección"},
+        {id:"dirCiudad", msg:"Seleccione la ciudad"}
+    ];
+    for (const r of reqs) {
+        const el = document.getElementById(r.id);
+        if (!el.value || !el.value.trim()) { el.classList.add("invalid"); mostrarError(r.msg); el.focus(); return false; }
+        el.classList.remove("invalid");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById("correo").value)) {
+        document.getElementById("correo").classList.add("invalid");
+        mostrarError("Ingrese un correo electrónico válido"); return false;
+    }
+    if (!/^\d{7,15}$/.test(document.getElementById("telefono").value)) {
+        document.getElementById("telefono").classList.add("invalid");
+        mostrarError("El teléfono debe tener entre 7 y 15 dígitos"); return false;
+    }
+    return true;
+}
+
+function buildObj() {
+    return {
+        nombre: document.getElementById("nombre").value.trim(),
+        numeroIdentificacion: document.getElementById("numId").value.trim(),
+        tipoIdentificacion: document.getElementById("tipoId").value,
+        direccion: getDireccion(),
+        telefono: document.getElementById("telefono").value.trim(),
+        correo: document.getElementById("correo").value.trim(),
+        idRol: document.getElementById("idRol").value,
+        rh: document.getElementById("rh").value || null,
+        tipoCargo: document.getElementById("cargo").value || null,
+        idEmpleadoAsignado: document.getElementById("empleadoAsignado").value || null
+    };
+}
+
+function cargarEmpleados() {
+    fetch(url).then(r=>r.json()).then(data=>{
+        const sel=document.getElementById("empleadoAsignado"), val=sel.value;
+        sel.innerHTML='<option value="">-- Ninguno --</option>';
+        data.filter(p=>p.idRol==="ROL002").forEach(p=>{
+            const o=document.createElement("option"); o.value=p.idPersona; o.textContent=p.idPersona+" — "+p.nombre; sel.appendChild(o);
+        });
+        sel.value=val;
+    });
+}
+
+function cargar() {
+    fetch(url).then(r=>r.json()).then(data=>{
+        let filas="";
+        data.forEach(p=>{
+            filas+=`<tr onclick='seleccionar(${JSON.stringify(p).replace(/'/g,"&#39;")})'>
+                <td><div style="font-weight:700;color:var(--primary-gold)">${p.nombre}</div>
+                    <div style="font-size:0.65rem;color:var(--text-dim)">ID #${p.idPersona} | RH: ${p.rh||"--"}</div></td>
+                <td>${p.tipoIdentificacion} ${p.numeroIdentificacion}</td>
+                <td>${p.telefono}</td>
+                <td><span style="background:rgba(255,255,255,0.05);padding:3px 7px;border-radius:5px">${p.tipoCargo||"Gral"}</span></td>
+                <td style="color:var(--text-dim)">${p.correo}</td>
+            </tr>`;
+        });
+        document.getElementById("tabla").innerHTML = filas||"<tr><td colspan='5' style='text-align:center;padding:30px;color:var(--text-dim)'>Sin registros</td></tr>";
+        cargarEmpleados();
+    }).catch(()=>mostrarError("No se pudo cargar la tabla"));
+}
+
+function seleccionar(p) {
+    document.getElementById("idPersona").value = p.idPersona||"";
+    document.getElementById("nombre").value = p.nombre||"";
+    document.getElementById("numId").value = p.numeroIdentificacion||"";
+    document.getElementById("tipoId").value = p.tipoIdentificacion||"";
+    document.getElementById("correo").value = p.correo||"";
+    document.getElementById("telefono").value = p.telefono||"";
+    document.getElementById("idRol").value = p.idRol||"";
+    document.getElementById("rh").value = p.rh||"";
+    document.getElementById("cargo").value = p.tipoCargo||"";
+    document.getElementById("empleadoAsignado").value = p.idEmpleadoAsignado||"";
+    // Parsear dirección
+    const dir = p.direccion||"";
+    const m = dir.match(/^(Calle|Carrera|Avenida|Diagonal|Transversal|Circular)\s+(\S+)\s+#(\S+)(?:,\s*([^,]+))?(?:,\s*(.+))?$/);
+    if (m) {
+        document.getElementById("dirTipo").value = m[1]||"";
+        document.getElementById("dirNum").value = m[2]||"";
+        document.getElementById("dirCruce").value = m[3]||"";
+        document.getElementById("dirBarrio").value = m[4]?m[4].trim():"";
+        document.getElementById("dirCiudad").value = m[5]?m[5].trim():"";
+    }
+    construirDir();
+}
+
+function guardar() {
+    if (!validar()) return;
+    const obj = buildObj();
+    fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(obj)})
+    .then(res=>{ if(!res.ok) return res.text().then(t=>{throw new Error(t);}); return res.json(); })
+    .then(()=>{ mostrarOk("Persona registrada correctamente"); limpiar(); cargar(); })
+    .catch(err=>mostrarError("Error al guardar: "+err.message));
+}
+
+function editar() {
+    const id = document.getElementById("idPersona").value;
+    if (!id) return mostrarError("Seleccione una persona de la tabla");
+    if (!validar()) return;
+    const obj = buildObj(); obj.idPersona = id;
+    fetch(url+"/"+id, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(obj)})
+    .then(res=>{ if(!res.ok) return res.text().then(t=>{throw new Error(t);}); return res.json(); })
+    .then(()=>{ mostrarOk("Persona actualizada"); limpiar(); cargar(); })
+    .catch(err=>mostrarError("Error al actualizar: "+err.message));
+}
+
+function eliminar() {
+    const id = document.getElementById("idPersona").value;
+    const nombre = document.getElementById("nombre").value;
+    if (!id || !confirm("¿Eliminar a "+nombre+"?")) return;
+    fetch(url+"/"+id, {method:"DELETE"})
+    .then(res=>{ if(!res.ok) throw new Error("No se pudo eliminar"); })
+    .then(()=>{ mostrarOk("Persona eliminada"); limpiar(); cargar(); })
+    .catch(err=>mostrarError(err.message));
+}
+
+function limpiar() {
+    document.querySelectorAll("input").forEach(i=>{ i.value=""; i.classList.remove("invalid"); });
+    document.querySelectorAll("select").forEach(s=>{ s.value=""; s.classList.remove("invalid"); });
+    document.getElementById("dirPreview").textContent = "Calle 50 #20-30, Bogotá";
+}
+
+cargar();
+</script>
+</body>
+</html>

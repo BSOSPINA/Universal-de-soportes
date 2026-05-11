@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de Productos | Universal de Soportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-deep:#0f1219; --bg-panel:#1a1f2b; --primary-gold:#d4af37; --gold-muted:#b08d57; --text-high:#f8fafc; --text-dim:#94a3b8; --border-thin:rgba(212,175,55,0.15); --danger:#ef4444; }
+        body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg-deep); color:var(--text-high); margin:0; min-height:100vh; }
+        .main-content { max-width:1400px; margin:0 auto; padding:40px 50px; }
+        header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; }
+        .header-title h1 { font-size:2rem; font-weight:700; margin:0; }
+        .header-title p { color:var(--text-dim); margin:8px 0 0; text-transform:uppercase; letter-spacing:1px; font-size:0.8rem; }
+        .btn-back { text-decoration:none; color:var(--text-dim); font-size:0.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+        .btn-back:hover { color:var(--primary-gold); }
+        .dashboard-grid { display:grid; grid-template-columns:400px 1fr; gap:40px; }
+        .premium-card { background:var(--bg-panel); border:1px solid var(--border-thin); border-radius:24px; padding:35px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); height:fit-content; }
+        .input-box { margin-bottom:18px; }
+        label { font-size:0.65rem; color:var(--gold-muted); margin-bottom:8px; display:block; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; }
+        label .req { color:var(--danger); }
+        input, select { width:100%; padding:12px 16px; background:#0d1017; border:1px solid var(--border-thin); border-radius:12px; color:white; font-size:0.85rem; box-sizing:border-box; transition:border-color 0.3s; }
+        input:focus, select:focus { outline:none; border-color:var(--primary-gold); }
+        input.invalid, select.invalid { border-color:var(--danger) !important; }
+        select option { background:#1a1f2b; }
+        .stock-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        .action-bar { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:25px; }
+        button { padding:13px; border-radius:12px; font-weight:700; cursor:pointer; border:none; font-size:0.75rem; text-transform:uppercase; transition:0.2s; }
+        button:hover { filter:brightness(1.1); transform:translateY(-1px); }
+        .btn-gold { background:var(--primary-gold); color:#1a1f2b; }
+        .btn-outline { background:transparent; border:1px solid var(--border-thin); color:var(--primary-gold); }
+        .btn-danger { background:transparent; border:1px solid rgba(239,68,68,0.3); color:#ef4444; }
+        .table-wrap { background:var(--bg-panel); border-radius:24px; border:1px solid var(--border-thin); overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); }
+        table { width:100%; border-collapse:collapse; }
+        th { background:rgba(0,0,0,0.2); padding:22px 25px; text-align:left; font-size:0.7rem; color:var(--gold-muted); text-transform:uppercase; letter-spacing:1px; }
+        td { padding:20px 25px; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.88rem; }
+        tbody tr:hover { background:rgba(212,175,55,0.03); cursor:pointer; }
+        .badge-luxury { padding:5px 10px; border-radius:50px; background:rgba(212,175,55,0.1); color:var(--primary-gold); font-size:0.7rem; border:1px solid var(--border-thin); font-weight:600; }
+        .msg { padding:10px 14px; border-radius:8px; margin-top:12px; display:none; font-size:0.8rem; }
+        .msg-error { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; }
+        .msg-ok { background:rgba(212,175,55,0.1); border:1px solid var(--border-thin); color:var(--primary-gold); }
+    </style>
+</head>
+<body>
+<main class="main-content">
+    <header>
+        <div class="header-title">
+            <h1>Módulo de <span style="color:var(--primary-gold)">Productos</span></h1>
+            <p>Inventario Corporativo de Alta Ingeniería</p>
+        </div>
+        <a href="menu.html" class="btn-back">← REGRESAR AL SISTEMA</a>
+    </header>
+    <div class="dashboard-grid">
+        <section class="premium-card">
+            <div class="input-box"><label>Serial del Activo</label><input type="text" id="idProd" placeholder="Auto-generado" readonly></div>
+            <div class="input-box"><label>Nombre Comercial <span class="req">*</span></label><input type="text" id="nombrePro" placeholder="Ej: Soporte Premium X1"></div>
+            <div class="input-box"><label>Descripción Técnica</label><input type="text" id="descripcion" placeholder="Dimensiones, material, carga..."></div>
+            <div class="stock-row">
+                <div class="input-box"><label>Stock Mín <span class="req">*</span></label><input type="number" id="cantidadMin" value="0" min="0"></div>
+                <div class="input-box"><label>Stock Máx <span class="req">*</span></label><input type="number" id="cantidadMax" value="0" min="0"></div>
+            </div>
+            <div class="input-box"><label>Valor Unitario (COP) <span class="req">*</span></label><input type="number" id="precio" placeholder="0" min="0"></div>
+            <div class="input-box">
+                <label>Proveedor <span class="req">*</span></label>
+                <select id="idProv"><option value="">-- Seleccione un proveedor --</option></select>
+            </div>
+            <div class="action-bar">
+                <button class="btn-gold" style="grid-column:span 2" onclick="guardar()">CONFIRMAR REGISTRO</button>
+                <button class="btn-outline" onclick="editar()">ACTUALIZAR</button>
+                <button class="btn-outline" onclick="limpiar()">RESET</button>
+                <button class="btn-danger" style="grid-column:span 2" onclick="eliminar()">ELIMINAR ACTIVO</button>
+            </div>
+            <div class="msg msg-error" id="msgError"></div>
+            <div class="msg msg-ok" id="msgOk"></div>
+        </section>
+        <section class="table-wrap">
+            <table>
+                <thead><tr><th>Activo</th><th>Estado de Almacén</th><th>Valoración</th><th>Origen</th></tr></thead>
+                <tbody id="tabla"></tbody>
+            </table>
+        </section>
+    </div>
+</main>
+<script>
+const url = "/api/productos";
+const urlProv = "/api/proveedores";
+
+function mostrarError(msg) {
+    const el=document.getElementById("msgError"); el.textContent="❌ "+msg; el.style.display="block";
+    document.getElementById("msgOk").style.display="none";
+    setTimeout(()=>el.style.display="none",5000);
+}
+function mostrarOk(msg) {
+    const el=document.getElementById("msgOk"); el.textContent="✓ "+msg; el.style.display="block";
+    document.getElementById("msgError").style.display="none";
+    setTimeout(()=>el.style.display="none",3000);
+}
+
+function cargarProveedores() {
+    fetch(urlProv).then(r=>r.json()).then(data=>{
+        const sel=document.getElementById("idProv"), val=sel.value;
+        sel.innerHTML='<option value="">-- Seleccione un proveedor --</option>';
+        data.forEach(p=>{ const o=document.createElement("option"); o.value=p.idProv; o.textContent=p.idProv+" — "+p.nombre; sel.appendChild(o); });
+        sel.value=val;
+    }).catch(()=>mostrarError("No se pudieron cargar los proveedores"));
+}
+
+function cargar() {
+    fetch(url).then(r=>r.json()).then(data=>{
+        let filas="";
+        data.forEach(p=>{
+            filas+=`<tr onclick="seleccionar('${p.idProd}','${p.idProv}','${p.cantidadMin}','${p.cantidadMax}','${p.nombrePro}','${p.descripcionProducto||""}','${p.precioUnitario}')">
+                <td><div style="font-weight:700">${p.nombrePro}</div><div style="color:var(--text-dim);font-size:0.75rem">${p.descripcionProducto||""}</div></td>
+                <td><span class="badge-luxury">${p.cantidadMin} - ${p.cantidadMax} unds</span></td>
+                <td style="color:var(--primary-gold);font-weight:700">$${parseFloat(p.precioUnitario).toLocaleString()}</td>
+                <td style="color:var(--text-dim);font-size:0.8rem">${p.idProv}</td>
+            </tr>`;
+        });
+        document.getElementById("tabla").innerHTML = filas||"<tr><td colspan='4' style='text-align:center;padding:40px;color:var(--text-dim)'>Sin productos registrados</td></tr>";
+    }).catch(()=>mostrarError("Error al cargar inventario"));
+}
+
+function seleccionar(idProd,idProv,min,max,nombre,desc,precio) {
+    document.getElementById("idProd").value=idProd;
+    document.getElementById("idProv").value=idProv;
+    document.getElementById("cantidadMin").value=min;
+    document.getElementById("cantidadMax").value=max;
+    document.getElementById("nombrePro").value=nombre;
+    document.getElementById("descripcion").value=desc;
+    document.getElementById("precio").value=precio;
+}
+
+function validar() {
+    const reqs=[
+        {id:"nombrePro", msg:"Ingrese el nombre del producto"},
+        {id:"idProv", msg:"Seleccione un proveedor"},
+        {id:"precio", msg:"Ingrese el precio unitario"}
+    ];
+    for (const r of reqs) {
+        const el=document.getElementById(r.id);
+        if (!el.value||el.value.trim()===""||el.value==="0"&&r.id==="precio") {
+            el.classList.add("invalid"); mostrarError(r.msg); return false;
+        }
+        el.classList.remove("invalid");
+    }
+    if (parseInt(document.getElementById("cantidadMin").value)<0) { mostrarError("El stock mínimo no puede ser negativo"); return false; }
+    if (parseInt(document.getElementById("cantidadMax").value)<parseInt(document.getElementById("cantidadMin").value)) { mostrarError("El stock máximo debe ser mayor o igual al mínimo"); return false; }
+    return true;
+}
+
+function buildObj() {
+    return {
+        idProv: document.getElementById("idProv").value,
+        cantidadMin: parseInt(document.getElementById("cantidadMin").value)||0,
+        cantidadMax: parseInt(document.getElementById("cantidadMax").value)||0,
+        nombrePro: document.getElementById("nombrePro").value.trim(),
+        descripcionProducto: document.getElementById("descripcion").value.trim(),
+        precioUnitario: parseInt(document.getElementById("precio").value)||0
+    };
+}
+
+function guardar() {
+    if (!validar()) return;
+    const obj=buildObj();
+    fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)})
+    .then(res=>{ if(!res.ok) return res.text().then(t=>{throw new Error(t);}); return res.json(); })
+    .then(()=>{ mostrarOk("Producto registrado correctamente"); limpiar(); cargar(); })
+    .catch(err=>mostrarError("Error al guardar: "+err.message));
+}
+
+function editar() {
+    const id=document.getElementById("idProd").value;
+    if (!id) return mostrarError("Seleccione un producto de la tabla");
+    if (!validar()) return;
+    const obj=buildObj(); obj.idProd=id;
+    fetch(url+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)})
+    .then(res=>{ if(!res.ok) return res.text().then(t=>{throw new Error(t);}); return res.json(); })
+    .then(()=>{ mostrarOk("Producto actualizado"); limpiar(); cargar(); })
+    .catch(err=>mostrarError("Error al actualizar: "+err.message));
+}
+
+function eliminar() {
+    const id=document.getElementById("idProd").value, nombre=document.getElementById("nombrePro").value;
+    if (!id||!confirm("¿Eliminar "+nombre+"?")) return;
+    fetch(url+"/"+id,{method:"DELETE"})
+    .then(res=>{ if(!res.ok) throw new Error("No se pudo eliminar"); })
+    .then(()=>{ mostrarOk("Producto eliminado"); limpiar(); cargar(); })
+    .catch(err=>mostrarError(err.message));
+}
+
+function limpiar() {
+    document.querySelectorAll("input").forEach(i=>{ i.value=""; i.classList.remove("invalid"); });
+    document.getElementById("idProv").value="";
+    document.getElementById("cantidadMin").value=0;
+    document.getElementById("cantidadMax").value=0;
+}
+
+cargarProveedores();
+cargar();
+</script>
+</body>
+</html>

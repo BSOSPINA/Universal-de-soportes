@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal de Soportes | Sistema Central</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Paleta Premium Slate & Gold */
+            --bg-deep: #0f1219;
+            --bg-panel: #1a1f2b;
+            --primary-gold: #d4af37;
+            --gold-muted: #b08d57;
+            --text-high: #f8fafc;
+            --text-dim: #94a3b8;
+            --border-thin: rgba(212, 175, 55, 0.15);
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-high);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #090b10;
+            border-bottom: 1px solid var(--border-thin);
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin: 0;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+        }
+
+        header p {
+            margin: 10px 0 0 0;
+            color: var(--gold-muted);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 50px 20px;
+        }
+
+        .bienvenida {
+            background: var(--bg-panel);
+            padding: 35px;
+            border-radius: 20px;
+            border: 1px solid var(--border-thin);
+            margin-bottom: 50px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bienvenida h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: var(--primary-gold);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--bg-panel);
+            padding: 40px 30px;
+            border-radius: 24px;
+            border: 1px solid var(--border-thin);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--primary-gold);
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-gold);
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.6);
+        }
+
+        .card:hover::before { opacity: 1; }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary-gold);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            height: 40px;
+        }
+
+        .btn {
+            display: block;
+            text-align: center;
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            color: var(--primary-gold);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            border: 1px solid var(--border-thin);
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--primary-gold);
+            color: var(--bg-deep);
+            transform: scale(1.02);
+        }
+
+        .btn-destacado {
+            background: var(--primary-gold) !important;
+            color: var(--bg-deep) !important;
+        }
+
+        .btn-danger {
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: #090b10;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            border-top: 1px solid var(--border-thin);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>UNIVERSAL DE <span style="color: var(--primary-gold);">SOPORTES</span></h1>
+    <p>Sistema de Facturación</p>
+</header>
+
+<div class="container">
+    <div class="bienvenida">
+        <div>
+            <h3 id="nombreEmpleado">Identificando Operador...</h3>
+            <p style="color: var(--text-dim); margin: 5px 0 0 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Terminal Central de Operaciones</p>
+        </div>
+        <div style="font-size: 2rem;">🛡️</div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>👥 Personas</h3>
+            <p>Directorio de empleados y gestión de clientes corporativos.</p>
+            <a class="btn" href="personas.html">GESTIONAR</a>
+        </div>
+
+        <div class="card">
+            <h3>🏢 Proveedores</h3>
+            <p>Control de suministros, materia prima y logística externa.</p>
+            <a class="btn" href="proveedor.html">GESTIONAR</a>
+        </div>
+
+        <div class="card">
+            <h3>🔩 Productos</h3>
+            <p>Catálogo técnico de soportes y control de inventario global.</p>
+            <a class="btn" href="producto.html">VER STOCK</a>
+        </div>
+
+        <div class="card">
+            <h3>📦 Pedidos</h3>
+            <p>Gestión de órdenes de venta y seguimiento de entregas en tiempo real.</p>
+            <a class="btn" href="pedido.html">VER ÓRDENES</a>
+        </div>
+
+        <div class="card">
+            <h3>📑 Detalles</h3>
+            <p>Información técnica de productos vinculados a pedidos específicos.</p>
+            <a class="btn" href="producto_pedidos.html">CONSULTAR</a>
+        </div>
+
+        <div class="card">
+            <h3>💰 Facturas</h3>
+            <p>Administración de comprobantes fiscales y gestión de cobros.</p>
+            <a class="btn" href="factura.html">ADMINISTRAR</a>
+        </div>
+
+        <div class="card" style="border-color: var(--primary-gold);">
+            <h3>⚡ Auto-Factura</h3>
+            <p>Generación inteligente basada en el cálculo automático del pedido.</p>
+            <a class="btn btn-destacado" href="factura_auto.html">GENERAR AHORA</a>
+        </div>
+
+        <div class="card">
+            <h3>⚠️ Seguridad</h3>
+            <p>Finalizar sesión de trabajo y cerrar el túnel de acceso al servidor.</p>
+            <a class="btn btn-danger" href="login.html" onclick="cerrarSesion()">CERRAR SESIÓN</a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    © 2026 UNIVERSAL DE SOPORTES | DEPARTAMENTO DE SISTEMAS E INGENIERÍA
+</footer>
+
+<script>
+    let empleado = localStorage.getItem("empleado");
+    document.getElementById("nombreEmpleado").innerText = empleado ? "OPERADOR: " + empleado.toUpperCase() : "PANEL DE CONTROL PRINCIPAL";
+    function cerrarSesion() { localStorage.removeItem("empleado"); }
+
+    // Visor de facturas reales
+    let _facturas=[],_personas=[],_productos=[],_pedidosItems={},_factIdx=0;
+    const _metodos={MP001:"Efectivo",MP002:"Débito",MP003:"Visa",MP004:"Nequi",MP005:"Daviplata",MP006:"MasterCard",MP007:"PSE",MP008:"Transferencia"};
+    const _eColor={pendiente:"#f59e0b",pagada:"#10b981",anulada:"#ef4444"};
+
+    async function cargarFacturasVisor(){
+        try{
+            const [rF,rP,rPr]=await Promise.all([fetch("/api/facturas"),fetch("/api/personas"),fetch("/api/productos")]);
+            _facturas=await rF.json(); _personas=await rP.json(); _productos=await rPr.json();
+            if(!_facturas.length){document.getElementById("facturaViewer").innerHTML='<div style="color:#999;font-size:0.8rem;text-align:center;padding:20px">Sin facturas emitidas aún</div>';return;}
+            _factIdx=0; mostrarFactura(0);
+        }catch(e){document.getElementById("facturaViewer").innerHTML='<div style="color:#999;font-size:0.8rem;text-align:center;padding:20px">No se pudieron cargar</div>';}
+    }
+
+    async function mostrarFactura(idx){
+        const f=_facturas[idx];
+        document.getElementById("facturaPaginador").textContent=(idx+1)+" / "+_facturas.length;
+        const viewer=document.getElementById("facturaViewer");
+        viewer.innerHTML='<div style="color:#999;font-size:0.75rem;text-align:center;padding:20px">Cargando...</div>';
+        const cli=_personas.find(p=>p.idPersona===f.idCliente);
+        const emp=_personas.find(p=>p.idPersona===f.idEmpleado);
+        if(!_pedidosItems[f.idPedido]){try{const r=await fetch("/api/pedidos/"+f.idPedido+"/items");_pedidosItems[f.idPedido]=await r.json();}catch(e){}}
+        const items=_pedidosItems[f.idPedido]||[];
+        const filas=items.map(i=>{const prod=_productos.find(p=>p.idProd===i.idProd);const sub=i.precioUnitario*i.cantidad;
+            return `<tr><td style="padding:3px 5px;color:#333;font-size:0.52rem;">${prod?prod.nombrePro:i.idProd}</td><td style="padding:3px 4px;text-align:center;color:#555;font-size:0.52rem;">${i.cantidad}</td><td style="padding:3px 4px;text-align:right;color:#555;font-size:0.52rem;">$${parseFloat(i.precioUnitario).toLocaleString()}</td><td style="padding:3px 4px;text-align:right;font-weight:700;color:#0f1219;font-size:0.52rem;">$${sub.toLocaleString()}</td></tr>`;
+        }).join("");
+        viewer.innerHTML=`<div style="background:#fff;padding:14px 16px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,0.15);font-family:'Plus Jakarta Sans',sans-serif;width:100%;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #d4af37;padding-bottom:8px;margin-bottom:8px;">
+                <div><div style="font-weight:800;font-size:0.75rem;color:#0f1219;letter-spacing:1px;text-transform:uppercase;">Universal de Soportes</div>
+                <div style="font-size:0.52rem;color:#666;margin-top:2px;">NIT: 900.123.456-7 · Bogotá, Colombia</div></div>
+                <div style="text-align:right;"><div style="background:#d4af37;color:#000;font-weight:800;font-size:0.65rem;padding:3px 8px;border-radius:4px;">FACTURA DE VENTA</div>
+                <div style="font-size:0.55rem;color:#555;margin-top:3px;font-weight:700;">#${f.idFactura}</div>
+                <div style="font-size:0.5rem;color:#999;">📅 ${f.fechaFactura}</div>
+                <div style="font-size:0.5rem;margin-top:2px;font-weight:700;color:${_eColor[f.estadoFactura]||'#666'};text-transform:uppercase;">${f.estadoFactura}</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+                <div style="background:#f8f8f8;border-radius:4px;padding:5px 8px;">
+                    <div style="font-size:0.5rem;color:#999;text-transform:uppercase;font-weight:700;margin-bottom:2px;">Cliente</div>
+                    <div style="font-size:0.58rem;color:#222;font-weight:700;">${cli?cli.nombre:f.idCliente}</div>
+                    <div style="font-size:0.5rem;color:#666;">${cli?(cli.tipoIdentificacion+' '+cli.numeroIdentificacion):''}</div>
+                    <div style="font-size:0.5rem;color:#888;">${cli?(cli.direccion||''):''}</div>
+                </div>
+                <div style="background:#f8f8f8;border-radius:4px;padding:5px 8px;">
+                    <div style="font-size:0.5rem;color:#999;text-transform:uppercase;font-weight:700;margin-bottom:2px;">Atendido por</div>
+                    <div style="font-size:0.58rem;color:#222;font-weight:700;">${emp?emp.nombre:f.idEmpleado}</div>
+                    <div style="font-size:0.5rem;color:#666;">Pedido: #${f.idPedido}</div>
+                    <div style="font-size:0.5rem;color:#888;">Pago: ${_metodos[f.idMetodo]||f.idMetodo}</div>
+                </div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
+                <thead><tr style="background:#0f1219;color:#d4af37;"><th style="padding:4px 5px;text-align:left;font-size:0.5rem;">Producto</th><th style="padding:4px;text-align:center;font-size:0.5rem;">Cant.</th><th style="padding:4px;text-align:right;font-size:0.5rem;">P.Unit.</th><th style="padding:4px;text-align:right;font-size:0.5rem;">Subtotal</th></tr></thead>
+                <tbody>${filas||'<tr><td colspan="4" style="text-align:center;padding:6px;color:#999;font-size:0.5rem;">Sin productos</td></tr>'}</tbody>
+            </table>
+            <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;border-top:1px solid #ddd;padding-top:6px;margin-bottom:6px;">
+                <span style="font-size:0.55rem;color:#666;text-transform:uppercase;font-weight:700;">TOTAL:</span>
+                <span style="font-size:1rem;font-weight:800;color:#d4af37;">$${parseFloat(f.totalFactura).toLocaleString()}</span>
+            </div>
+            <div style="border-top:1px dashed #ddd;padding-top:5px;text-align:center;font-size:0.48rem;color:#aaa;font-style:italic;">
+                Gracias por su compra · Universal de Soportes · Comprobante de pago válido
+            </div>
+        </div>`;
+    }
+
+    function facturaAnterior(){if(!_facturas.length)return;_factIdx=(_factIdx-1+_facturas.length)%_facturas.length;mostrarFactura(_factIdx);}
+    function facturaSiguiente(){if(!_facturas.length)return;_factIdx=(_factIdx+1)%_facturas.length;mostrarFactura(_factIdx);}
+
+    cargarFacturasVisor();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualización de Factura | Universal de Soportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#0a0d14;--panel:#141920;--gold:#c9a84c;--gold-light:#e8c97a;--gold-dark:#8b6914;--txt:#f0f4ff;--dim:#6b7a99;--border:rgba(201,168,76,0.12);}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:0;}
+
+        /* Fondo con textura sutil */
+        body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(201,168,76,0.04) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(201,168,76,0.03) 0%,transparent 50%);pointer-events:none;}
+
+        .page{max-width:900px;margin:0 auto;padding:40px 24px;}
+
+        /* Top bar */
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;}
+        .topbar-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--txt);}
+        .topbar-title span{color:var(--gold);}
+        .btn-back{text-decoration:none;color:var(--dim);font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;transition:0.3s;display:flex;align-items:center;gap:6px;}
+        .btn-back:hover{color:var(--gold);}
+
+        /* Selector */
+        .selector-wrap{background:linear-gradient(135deg,rgba(201,168,76,0.06),rgba(201,168,76,0.02));border:1px solid var(--border);border-radius:20px;padding:28px 32px;margin-bottom:32px;backdrop-filter:blur(10px);}
+        .selector-lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:3px;color:var(--gold);font-weight:700;margin-bottom:12px;display:block;}
+        .selector-row{display:flex;gap:12px;}
+        .custom-select{flex:1;appearance:none;padding:14px 20px;background:rgba(10,13,20,0.8);border:1px solid rgba(201,168,76,0.2);border-radius:12px;color:var(--txt);font-size:0.85rem;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:0.3s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;}
+        .custom-select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.1);}
+        .custom-select option{background:#141920;}
+        .btn-ver{padding:14px 28px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0a0d14;border:none;border-radius:12px;font-weight:800;text-transform:uppercase;font-size:0.72rem;letter-spacing:2px;cursor:pointer;transition:0.3s;white-space:nowrap;box-shadow:0 4px 20px rgba(201,168,76,0.25);}
+        .btn-ver:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,168,76,0.4);}
+
+        /* Wrapper factura */
+        .factura-outer{display:none;animation:fadeUp 0.5s ease;}
+        .factura-outer.show{display:block;}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+        /* ═══════════════════════════════════════
+           LA FACTURA — DISEÑO PREMIUM
+        ═══════════════════════════════════════ */
+        .factura{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(201,168,76,0.3);}
+
+        /* Banda dorada superior */
+        .factura-topband{height:6px;background:linear-gradient(90deg,#8b6914,#e8c97a,#c9a84c,#8b6914);}
+
+        /* Header de la factura */
+        .factura-header{display:grid;grid-template-columns:1fr auto;gap:24px;padding:32px 36px 24px;border-bottom:1px solid #f0f0f0;}
+        .empresa-logo-area{display:flex;align-items:flex-start;gap:16px;}
+        .empresa-icon{width:52px;height:52px;background:linear-gradient(135deg,#0f1219,#1a2035);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+        .empresa-nombre{font-size:1.3rem;font-weight:800;color:#0a0d14;letter-spacing:-0.5px;font-family:'Playfair Display',serif;}
+        .empresa-sub{font-size:0.68rem;color:#888;margin-top:3px;line-height:1.7;}
+        .factura-badge-area{text-align:right;}
+        .factura-tipo{background:linear-gradient(135deg,#0f1219,#1a2035);color:#c9a84c;font-weight:800;font-size:0.75rem;padding:8px 18px;border-radius:8px;text-transform:uppercase;letter-spacing:2px;display:inline-block;margin-bottom:10px;}
+        .factura-num{font-size:1.4rem;font-weight:800;color:#0a0d14;font-family:'Playfair Display',serif;}
+        .factura-meta{font-size:0.68rem;color:#999;margin-top:4px;line-height:1.7;}
+        .estado-pill{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:6px;}
+        .estado-pill.pendiente{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
+        .estado-pill.pagada{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;}
+        .estado-pill.anulada{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+
+        /* Sección cliente / empleado */
+        .factura-partes{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid #f0f0f0;}
+        .factura-parte{padding:24px 36px;position:relative;}
+        .factura-parte:first-child{border-right:1px solid #f0f0f0;}
+        .parte-label{font-size:0.55rem;text-transform:uppercase;letter-spacing:3px;color:#c9a84c;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+        .parte-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#f0e8d0,transparent);}
+        .parte-nombre{font-size:1rem;font-weight:700;color:#0a0d14;margin-bottom:6px;}
+        .parte-info{font-size:0.72rem;color:#666;line-height:2;}
+
+        /* Tabla */
+        .factura-tabla-wrap{padding:28px 36px;}
+        .tabla-label{font-size:0.55rem;text-transform:uppercase;letter-spacing:3px;color:#c9a84c;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+        .tabla-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#f0e8d0,transparent);}
+        .factura-table{width:100%;border-collapse:collapse;}
+        .factura-table thead tr{background:linear-gradient(135deg,#0f1219,#1a2035);}
+        .factura-table th{padding:12px 16px;font-size:0.6rem;text-transform:uppercase;letter-spacing:1.5px;color:#c9a84c;font-weight:700;text-align:left;}
+        .factura-table th:not(:first-child){text-align:right;}
+        .factura-table th:first-child{border-radius:8px 0 0 8px;}
+        .factura-table th:last-child{border-radius:0 8px 8px 0;}
+        .factura-table tbody tr{transition:0.2s;}
+        .factura-table tbody tr:hover{background:#fafaf8;}
+        .factura-table td{padding:14px 16px;border-bottom:1px solid #f5f5f5;font-size:0.82rem;color:#333;vertical-align:middle;}
+        .factura-table td:not(:first-child){text-align:right;}
+        .prod-nombre{font-weight:600;color:#111;margin-bottom:2px;}
+        .prod-desc{font-size:0.65rem;color:#bbb;}
+        .precio-cell{font-weight:700;color:#0a0d14;}
+        .subtotal-cell{font-weight:800;color:#c9a84c;font-size:0.9rem;}
+
+        /* Total */
+        .factura-total{padding:20px 36px 28px;display:flex;justify-content:flex-end;}
+        .total-box{background:linear-gradient(135deg,#0f1219,#1a2035);border-radius:16px;padding:20px 28px;min-width:260px;position:relative;overflow:hidden;}
+        .total-box::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(201,168,76,0.08);border-radius:50%;}
+        .total-row{display:flex;justify-content:space-between;font-size:0.72rem;color:#6b7a99;margin-bottom:6px;}
+        .total-row span:last-child{color:#94a3b8;}
+        .total-divider{border:none;border-top:1px solid rgba(201,168,76,0.2);margin:12px 0;}
+        .total-final{display:flex;justify-content:space-between;align-items:center;}
+        .total-lbl{font-size:0.65rem;text-transform:uppercase;letter-spacing:2px;color:#c9a84c;font-weight:700;}
+        .total-val{font-size:1.6rem;font-weight:800;color:#e8c97a;font-family:'Playfair Display',serif;}
+
+        /* Pie */
+        .factura-footer{background:#fafaf8;border-top:1px solid #f0f0f0;padding:20px 36px;display:flex;justify-content:space-between;align-items:flex-end;}
+        .footer-info{font-size:0.62rem;color:#aaa;line-height:1.9;}
+        .footer-info strong{color:#888;}
+        .footer-qr{text-align:center;}
+        .qr-box{width:60px;height:60px;background:#fff;border:1px solid #eee;border-radius:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;margin-bottom:4px;}
+        .qr-cell{background:#0a0d14;border-radius:1px;}
+        .qr-cell.w{background:#fff;}
+        .footer-firma{text-align:center;}
+        .firma-linea{width:120px;border-top:1px solid #ccc;margin:0 auto 6px;}
+        .firma-txt{font-size:0.6rem;color:#aaa;text-transform:uppercase;letter-spacing:1px;}
+
+        /* Banda inferior */
+        .factura-botband{height:4px;background:linear-gradient(90deg,#8b6914,#e8c97a,#c9a84c,#8b6914);}
+
+        /* Print bar */
+        .print-bar{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+        .btn-action{padding:10px 22px;border-radius:10px;font-weight:700;text-transform:uppercase;font-size:0.68rem;letter-spacing:1px;cursor:pointer;border:none;transition:0.3s;}
+        .btn-print{background:rgba(201,168,76,0.1);color:var(--gold);border:1px solid rgba(201,168,76,0.3);}
+        .btn-print:hover{background:var(--gold);color:#0a0d14;}
+
+        @media print{
+            body{background:#fff;padding:0;}
+            .topbar,.selector-wrap,.print-bar{display:none!important;}
+            .factura-outer{display:block!important;}
+            .factura{box-shadow:none;}
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="topbar-title">Visual de <span>Factura</span></div>
+        <a href="menu.html" class="btn-back">← Regresar al panel</a>
+    </div>
+
+    <!-- Selector -->
+    <div class="selector-wrap">
+        <span class="selector-lbl">Selecciona una factura</span>
+        <div class="selector-row">
+            <select class="custom-select" id="selFactura">
+                <option value="">— Seleccione una factura emitida —</option>
+            </select>
+            <button class="btn-ver" onclick="verFactura()">Ver Factura</button>
+        </div>
+    </div>
+
+    <!-- Factura visual -->
+    <div class="factura-outer" id="facturaOuter">
+        <div class="factura">
+            <div class="factura-topband"></div>
+
+            <!-- Header -->
+            <div class="factura-header">
+                <div class="empresa-logo-area">
+                    <div class="empresa-icon">🔩</div>
+                    <div>
+                        <div class="empresa-nombre">Universal de Soportes</div>
+                        <div class="empresa-sub">NIT: 900.123.456-7 &nbsp;·&nbsp; Bogotá, Colombia<br>Tel: (601) 234-5678 &nbsp;·&nbsp; sistemas@universalsoportes.com</div>
+                    </div>
+                </div>
+                <div class="factura-badge-area">
+                    <div class="factura-tipo">Factura de Venta</div>
+                    <div class="factura-num" id="fNum">—</div>
+                    <div class="factura-meta" id="fMeta">—</div>
+                    <span class="estado-pill" id="fEstado">—</span>
+                </div>
+            </div>
+
+            <!-- Partes -->
+            <div class="factura-partes">
+                <div class="factura-parte">
+                    <div class="parte-label">Facturado a</div>
+                    <div class="parte-nombre" id="cliNombre">—</div>
+                    <div class="parte-info" id="cliInfo">—</div>
+                </div>
+                <div class="factura-parte">
+                    <div class="parte-label">Atendido por</div>
+                    <div class="parte-nombre" id="empNombre">—</div>
+                    <div class="parte-info" id="empInfo">—</div>
+                </div>
+            </div>
+
+            <!-- Tabla -->
+            <div class="factura-tabla-wrap">
+                <div class="tabla-label">Detalle de productos</div>
+                <table class="factura-table">
+                    <thead><tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Subtotal</th>
+                    </tr></thead>
+                    <tbody id="fTabla"></tbody>
+                </table>
+            </div>
+
+            <!-- Total -->
+            <div class="factura-total">
+                <div class="total-box">
+                    <div class="total-row"><span>Subtotal</span><span id="fSubtotal">$0</span></div>
+                    <div class="total-row"><span>IVA (0%)</span><span>$0</span></div>
+                    <hr class="total-divider">
+                    <div class="total-final">
+                        <span class="total-lbl">Total</span>
+                        <span class="total-val" id="fTotal">$0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie -->
+            <div class="factura-footer">
+                <div class="footer-info">
+                    <strong>Universal de Soportes S.A.S.</strong><br>
+                    NIT: 900.123.456-7 · Régimen Común<br>
+                    Responsable de IVA · Resolución DIAN 00001<br>
+                    Este documento es válido como comprobante de pago.
+                </div>
+                <div class="footer-firma">
+                    <div class="firma-linea"></div>
+                    <div class="firma-txt">Firma Autorizada</div>
+                    <div style="font-size:0.58rem;color:#bbb;margin-top:2px;">Departamento de Facturación</div>
+                </div>
+            </div>
+
+            <div class="factura-botband"></div>
+        </div>
+
+        <div class="print-bar">
+            <button class="btn-action btn-print" onclick="window.print()">🖨️ &nbsp;Imprimir Factura</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let _f=[],_p=[],_pr=[],_it={};
+const _m={MP001:"Efectivo",MP002:"Tarjeta Débito",MP003:"Visa",MP004:"Nequi",MP005:"Daviplata",MP006:"MasterCard",MP007:"PSE",MP008:"Transferencia"};
+
+async function init(){
+    const [rF,rP,rPr]=await Promise.all([fetch("/api/facturas"),fetch("/api/personas"),fetch("/api/productos")]);
+    _f=await rF.json(); _p=await rP.json(); _pr=await rPr.json();
+    const sel=document.getElementById("selFactura");
+    _f.forEach(f=>{
+        const cli=_p.find(x=>x.idPersona===f.idCliente);
+        const o=document.createElement("option");
+        o.value=f.idFactura;
+        o.textContent="#"+f.idFactura+" — "+(cli?cli.nombre:f.idCliente)+" · $"+parseFloat(f.totalFactura).toLocaleString()+" · "+f.estadoFactura.toUpperCase();
+        sel.appendChild(o);
+    });
+}
+
+async function verFactura(){
+    const id=document.getElementById("selFactura").value;
+    if(!id) return;
+    const f=_f.find(x=>x.idFactura===id);
+    const cli=_p.find(x=>x.idPersona===f.idCliente);
+    const emp=_p.find(x=>x.idPersona===f.idEmpleado);
+    if(!_it[f.idPedido]){try{const r=await fetch("/api/pedidos/"+f.idPedido+"/items");_it[f.idPedido]=await r.json();}catch(e){_it[f.idPedido]=[];}}
+    const items=_it[f.idPedido]||[];
+    const total=items.reduce((s,i)=>s+i.precioUnitario*i.cantidad,0);
+
+    // Header
+    document.getElementById("fNum").textContent=f.idFactura;
+    document.getElementById("fMeta").innerHTML="Fecha: "+f.fechaFactura+"<br>Pedido: #"+f.idPedido;
+    const ep=document.getElementById("fEstado");
+    ep.textContent=f.estadoFactura; ep.className="estado-pill "+f.estadoFactura;
+
+    // Cliente
+    document.getElementById("cliNombre").textContent=cli?cli.nombre:"—";
+    document.getElementById("cliInfo").innerHTML=cli?`${cli.tipoIdentificacion}: ${cli.numeroIdentificacion}<br>📍 ${cli.direccion||"—"}<br>📞 ${cli.telefono||"—"}<br>✉️ ${cli.correo||"—"}`:"—";
+
+    // Empleado
+    document.getElementById("empNombre").textContent=emp?emp.nombre:"—";
+    document.getElementById("empInfo").innerHTML=emp?`${emp.tipoCargo||"Empleado"}<br>Método de pago: <strong>${_m[f.idMetodo]||f.idMetodo}</strong><br>Fecha emisión: ${f.fechaFactura}`:"—";
+
+    // Tabla
+    document.getElementById("fTabla").innerHTML=items.map(i=>{
+        const prod=_pr.find(p=>p.idProd===i.idProd);
+        const sub=i.precioUnitario*i.cantidad;
+        return `<tr>
+            <td><div class="prod-nombre">${prod?prod.nombrePro:i.idProd}</div><div class="prod-desc">${i.idProd}${prod&&prod.descripcionProducto?" · "+prod.descripcionProducto:""}</div></td>
+            <td>${i.cantidad}</td>
+            <td class="precio-cell">$${parseFloat(i.precioUnitario).toLocaleString()}</td>
+            <td class="subtotal-cell">$${sub.toLocaleString()}</td>
+        </tr>`;
+    }).join("")||'<tr><td colspan="4" style="text-align:center;padding:20px;color:#ccc;">Sin productos registrados</td></tr>';
+
+    // Totales
+    document.getElementById("fSubtotal").textContent="$"+total.toLocaleString();
+    document.getElementById("fTotal").textContent="$"+parseFloat(f.totalFactura).toLocaleString();
+
+    // Mostrar
+    const outer=document.getElementById("facturaOuter");
+    outer.classList.add("show");
+    outer.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+init();
+</script>
+</body>
+</html>
